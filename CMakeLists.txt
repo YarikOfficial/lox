@@ -11,7 +11,10 @@ include_directories(include)
 
 # Source Files
 set(SOURCE_EXE 
-    kalt.cpp
+    main.cpp
+    Kalt.cpp
+    Scanner.cpp
+    ErrorReporter.cpp
 )
 list(TRANSFORM SOURCE_EXE PREPEND "src/")
 
