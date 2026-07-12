@@ -3,57 +3,35 @@
 #include "Token.hpp"
 #include "Object.hpp"
 
+#include <variant>
+#include <memory>
+
 namespace kalt {
 
-class Expr
-{
- 
-};
+struct Expr;
 
-class Binary : public Expr 
-{
-public:
-    Binary(Expr left, Token oper, Expr right) : 
-        left(left),
-        oper(oper),
-        right(right) 
-    { }
-
-    Expr left;
+struct Binary {
+    std::unique_ptr<Expr> left;
     Token oper;
-    Expr right;
+    std::unique_ptr<Expr> right;
 };
 
-class Grouping : public Expr 
-{
-public:
-    Grouping(Expr expression) : 
-        expression(expression) 
-    { }
-
-    Expr expression;
+struct Grouping {
+    std::unique_ptr<Expr> expression;
 };
 
-class Literal : public Expr 
-{
-public:
-    Literal(Object value) : 
-        value(value) 
-    { }
-
+struct Literal {
     Object value;
 };
 
-class Unary : public Expr 
-{
-public:
-    Unary(Token oper, Expr right) : 
-        oper(oper),
-        right(right) 
-    { }
-
+struct Unary {
     Token oper;
-    Expr right;
+    std::unique_ptr<Expr> right;
+};
+
+struct Expr
+{
+    std::variant<Binary, Grouping, Literal, Unary> value;
 };
 
 }

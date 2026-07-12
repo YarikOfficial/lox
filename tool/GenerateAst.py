@@ -1,30 +1,33 @@
 from pathlib import Path
 from io import TextIOWrapper
 
-BASE_CLASS_TEXT = """\
+AST_START = """\
 #pragma once
 
 #include "Token.hpp"
 #include "Object.hpp"
 
+#include <variant>
+#include <memory>
+
 namespace kalt {{
 
-class {baseName}
-{{
- 
+struct {baseName};
+"""
+
+AST_EXPR_TEXT = """
+struct {exprHead} {{
+{exprVars}
 }};
 """
 
-AST_CLASS_TEXT = """
-class {className} : public {baseName} 
+AST_END = """
+struct {baseName}
 {{
-public:
-    {className}({constructorParameters}) : 
-{constructorText} 
-    {{ }}
-
-{variables}
+    std::variant<{exprHeads}> value;
 }};
+
+}}
 """
 
 class AstGenerator:
@@ -33,36 +36,32 @@ class AstGenerator:
         
         with open(path, "w", encoding="UTF-8") as file:
             # Base class
-            file.write(BASE_CLASS_TEXT.format(baseName=baseName))
+            file.write(AST_START.format(baseName=baseName))
 
             # AST classes
-            for className in exprs.keys():
-                fields = exprs[className]
-                self.defineType(file, baseName, className, fields)
-            file.write("\n}\n")
+            for exprHead in exprs.keys():
+                exprSymbols = exprs[exprHead]
+                self.defineType(file, baseName, exprHead, exprSymbols)
 
-    def defineType(self, file: TextIOWrapper, baseName: str, className: str, fields: list):
-        cPars = str()
-        cText = str()
-        vars = str()
+            exprHeads = str()
+            for exprHead in exprs.keys():
+                exprHeads += f"{exprHead}, "
+            exprHeads = exprHeads[:-2]
+            file.write(AST_END.format(baseName=baseName, exprHeads=exprHeads))
 
-        for field in fields:
-            vars += "    " + field + ";\n"
-            cPars += field + ', '
-            
-            name = field.split()[-1]
-            cText += f"        {name}({name}),\n"
-        cPars = cPars[:-2]
-        cText = cText[:-2]
-        vars = vars[:-1]
+    def defineType(self, 
+                   file: TextIOWrapper, 
+                   baseName: str,
+                   exprHead: str, 
+                   exprSymbols: list):
 
-        file.write( AST_CLASS_TEXT.format(
-                baseName=baseName, 
-                className=className,
-                constructorParameters=cPars,
-                constructorText=cText,
-                variables=vars
-            ))
+        exprVars = str()
+        for exprSymbol in exprSymbols:
+            exprVars += f"    {exprSymbol};\n"
+        exprVars = exprVars[:-1]
+
+        file.write(AST_EXPR_TEXT.format(exprHead=exprHead, 
+                                        exprVars=exprVars))
 
 
 if __name__ == "__main__":
@@ -75,10 +74,10 @@ if __name__ == "__main__":
 
     # Vars
     exprs = {
-        "Binary":   ["Expr left", "Token oper", "Expr right"],
-        "Grouping": ["Expr expression"],
+        "Binary":   ["std::unique_ptr<Expr> left", "Token oper", "std::unique_ptr<Expr> right"],
+        "Grouping": ["std::unique_ptr<Expr> expression"],
         "Literal":  ["Object value"],
-        "Unary":    ["Token oper", "Expr right"]
+        "Unary":    ["Token oper", "std::unique_ptr<Expr> right"]
     }
     dirOutput = Path(argv[0])
     baseName = "Expr"
