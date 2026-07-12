@@ -1,0 +1,143 @@
+#include "Parser.hpp"
+
+namespace kalt {
+
+ExprPtr Parser::expression() {
+    return equality();
+}
+
+ExprPtr Parser::equality() {
+    ExprPtr expr = comparison();
+
+    while (match({TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL})) {
+        const Token& op = previous();
+        ExprPtr right = comparison();
+
+        expr = std::make_unique<ExprBinary>(
+            std::move(expr), 
+            op, 
+            std::move(right)
+        );
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::comparison() {
+    ExprPtr expr = term();
+
+    while (match({TokenType::GREATER, TokenType::GREATER_EQUAL,
+                  TokenType::LESS, TokenType::LESS_EQUAL})) {
+        const Token& op = previous();
+        ExprPtr right = term();
+
+        expr = std::make_unique<ExprBinary>(
+            std::move(expr),
+            op,
+            std::move(right)
+        );
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::term() {
+    ExprPtr expr = factor();
+
+    while (match({TokenType::PLUS, TokenType::MINUS})) {
+        const Token& op = previous();
+        ExprPtr right = factor();
+        expr = std::make_unique<ExprBinary>(
+            std::move(expr),
+            op,
+            std::move(right)
+        );
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::factor() {
+    ExprPtr expr = unary();
+
+    while (match({TokenType::SLASH, TokenType::STAR})) {
+        const Token& op = previous();
+        ExprPtr right = unary();
+        expr = std::make_unique<ExprBinary>(
+            std::move(expr),
+            op,
+            std::move(right)
+        );
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::unary() {
+    if (match({TokenType::BANG, TokenType::MINUS})) {
+        const Token& op = previous();
+        ExprPtr right = unary();
+        return std::make_unique<ExprUnary>(op, std::move(right));
+    }
+
+    return primary();
+}
+
+ExprPtr Parser::primary() {
+    if (match({TokenType::FALSE}))
+        return std::make_unique<ExprLiteral>(false);
+    if (match({TokenType::TRUE}))
+        return std::make_unique<ExprLiteral>(true);
+    if (match({TokenType::NIL}))
+        return std::make_unique<ExprLiteral>(std::monostate{});
+    if (match({TokenType::NUMBER, TokenType::STRING}))
+        return std::make_unique<ExprLiteral>(previous().literal);
+    if (match({TokenType::LEFT_PAREN})) {
+        ExprPtr expr = expression();
+        consume(TokenType::RIGHT_PAREN, "Expect ')' after expression.");
+        return std::make_unique<ExprGrouping>(std::move(expr));
+    }
+
+    throw error(peek(), "Expect expression.");
+}
+
+bool Parser::match(std::initializer_list<TokenType> types) {
+    for (TokenType type : types) {
+        if (check(type)) {
+            advance();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+const Token& Parser::consume(TokenType type, std::string message) {
+    if (check(type)) return advance();
+
+    throw error(peek(), message);
+}
+
+bool Parser::check(TokenType type) {
+    if (isAtEnd()) return false;
+    return peek().type == type;
+}
+
+const Token& Parser::advance() {
+    if (!isAtEnd()) current++;
+    return previous();
+}
+
+bool Parser::isAtEnd() {
+    return peek().type == TokenType::END_OF_FILE;
+}
+
+const Token& Parser::peek() {
+    return tokens.at(current);
+}
+
+const Token& Parser::previous() {
+    return tokens.at(current - 1);
+}
+    
+}

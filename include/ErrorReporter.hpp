@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Token.hpp"
+
 #include <string>
 
 namespace kalt {
@@ -11,6 +13,7 @@ private:
 public:
     bool hadError{false};
     void error(int line, const std::string& message);
+    void error(const Token& token, const std::string& message);
 };
 
 }

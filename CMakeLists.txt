@@ -14,6 +14,7 @@ set(KALT_SRC
     Kalt.cpp
     Scanner.cpp
     ErrorReporter.cpp
+    Parser.cpp
 )
 list(TRANSFORM KALT_SRC PREPEND "src/")
 
