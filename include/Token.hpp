@@ -8,13 +8,12 @@
 namespace kalt {
 
 class Token {
-private:
+public:
     TokenType type;
     std::string lexeme;
     Object literal;
     int line; 
 
-public:
     Token(TokenType type, 
         const std::string& lexeme, 
         const Object& literal, 

@@ -10,16 +10,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include_directories(include)
 
 # Source Files
-set(SOURCE_EXE 
-    main.cpp
+set(KALT_SRC
     Kalt.cpp
     Scanner.cpp
     ErrorReporter.cpp
 )
-list(TRANSFORM SOURCE_EXE PREPEND "src/")
+list(TRANSFORM KALT_SRC PREPEND "src/")
 
 # Target Files
-add_executable(kalt ${SOURCE_EXE})
+add_library(libkalt STATIC ${KALT_SRC})
+add_executable(kalt src/Main.cpp)
+add_executable(test test/Test.cpp)
+target_link_libraries(kalt libkalt)
+target_link_libraries(test libkalt)
 
 # Auto-run
 add_custom_target(

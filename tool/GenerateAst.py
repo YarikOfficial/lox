@@ -16,7 +16,7 @@ struct {baseName};
 """
 
 AST_EXPR_TEXT = """
-struct {exprHead} {{
+struct {baseName}{exprHead} {{
 {exprVars}
 }};
 """
@@ -45,7 +45,7 @@ class AstGenerator:
 
             exprHeads = str()
             for exprHead in exprs.keys():
-                exprHeads += f"{exprHead}, "
+                exprHeads += f"{baseName}{exprHead}, "
             exprHeads = exprHeads[:-2]
             file.write(AST_END.format(baseName=baseName, exprHeads=exprHeads))
 
@@ -60,7 +60,8 @@ class AstGenerator:
             exprVars += f"    {exprSymbol};\n"
         exprVars = exprVars[:-1]
 
-        file.write(AST_EXPR_TEXT.format(exprHead=exprHead, 
+        file.write(AST_EXPR_TEXT.format(exprHead=exprHead,
+                                        baseName=baseName, 
                                         exprVars=exprVars))
 
 

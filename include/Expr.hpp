@@ -5,33 +5,59 @@
 
 #include <variant>
 #include <memory>
+#include <utility>
 
 namespace kalt {
 
-struct Expr;
-
-struct Binary {
-    std::unique_ptr<Expr> left;
-    Token oper;
-    std::unique_ptr<Expr> right;
-};
-
-struct Grouping {
-    std::unique_ptr<Expr> expression;
-};
-
-struct Literal {
-    Object value;
-};
-
-struct Unary {
-    Token oper;
-    std::unique_ptr<Expr> right;
+enum class ExprType
+{
+    BINARY,
+    GROUPING,
+    LITERAL,
+    UNARY
 };
 
 struct Expr
 {
-    std::variant<Binary, Grouping, Literal, Unary> value;
+    ExprType type;
+    Expr(ExprType type) : type(type) {}
+    virtual ~Expr() = default;
+};
+
+using ExprPtr = std::unique_ptr<Expr>;
+
+struct ExprBinary : public Expr {
+    ExprPtr left;
+    Token oper;
+    ExprPtr right;
+
+    ExprBinary(ExprPtr left, Token oper, ExprPtr right) : 
+        Expr(ExprType::BINARY), left(std::move(left)), 
+        oper(std::move(oper)), right(std::move(right)) 
+        {}
+};
+
+struct ExprGrouping : public Expr {
+    ExprPtr expression;
+
+    ExprGrouping(ExprPtr expression) : 
+        Expr(ExprType::GROUPING), expression(std::move(expression)) {}
+};
+
+struct ExprLiteral : public Expr {
+    Object value;
+
+    ExprLiteral(Object value) : 
+        Expr(ExprType::LITERAL), value(value) {}
+};
+
+struct ExprUnary : public Expr {
+    Token oper;
+    ExprPtr right;
+
+    ExprUnary(Token oper, ExprPtr right) : 
+        Expr(ExprType::UNARY), oper(std::move(oper)), 
+        right(std::move(right)) {}
 };
 
 }
