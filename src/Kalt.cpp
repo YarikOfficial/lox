@@ -1,6 +1,8 @@
 #include "Kalt.hpp"
 #include "Scanner.hpp"
 #include "Token.hpp"
+#include "Parser.hpp"
+#include "AstPrinter.hpp"
 
 #include <iostream>
 #include <fstream>
@@ -16,9 +18,14 @@ void Kalt::run(const std::string& source) {
     Scanner scanner(source, reporter);
     std::vector<Token> tokens = scanner.scanTokens();
 
-    for (const Token& token : tokens) {
-        std::println("{}", token.toString());
-    }
+    Parser parser(tokens, reporter);
+
+    ExprPtr expression = parser.parse();
+
+    // Stop if there was a syntax error
+    if (reporter.hadError) return;
+
+    std::println("{}", visitExpr(*expression.get()));
 }
 
 bool Kalt::runFile(const std::string& path) {

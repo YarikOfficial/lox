@@ -2,6 +2,15 @@
 
 namespace kalt {
 
+ExprPtr Parser::parse() {
+    try {
+        return expression();
+    }
+    catch (ParseError error) {
+        return nullptr;
+    }
+}
+
 ExprPtr Parser::expression() {
     return equality();
 }
@@ -138,6 +147,28 @@ const Token& Parser::peek() {
 
 const Token& Parser::previous() {
     return tokens.at(current - 1);
+}
+
+void Parser::synchronize() {
+    advance();
+
+    while (!isAtEnd()) {
+        if (previous().type == TokenType::SEMICOLON ) return;
+
+        switch (peek().type) {
+            case TokenType::CLASS:
+            case TokenType::FUN:
+            case TokenType::VAR:
+            case TokenType::FOR:
+            case TokenType::IF:
+            case TokenType::WHILE:
+            case TokenType::PRINT:
+            case TokenType::RETURN:
+                return;
+        }
+
+        advance();
+    }
 }
     
 }
