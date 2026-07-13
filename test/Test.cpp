@@ -1,10 +1,10 @@
-#include "Kalt.hpp"
+#include "Lox.hpp"
 #include "Expr.hpp"
 #include "AstPrinter.hpp"
 #include <print>
 #include <cassert>
 
-using namespace kalt;
+using namespace lox;
 
 void TestPrinter() {
     std::println("TEST PRINTER");

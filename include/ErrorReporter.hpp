@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace kalt {
+namespace lox {
 
 class ErrorReporter {
 private:

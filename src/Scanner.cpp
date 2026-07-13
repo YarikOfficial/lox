@@ -2,7 +2,7 @@
 
 #include <unordered_map>
 
-namespace kalt {
+namespace lox {
 
 const std::unordered_map<std::string, TokenType> keywords = {
     {"and",    TokenType::AND},

@@ -7,7 +7,7 @@
 #include <vector>
 #include <memory>
 
-namespace kalt {
+namespace lox {
 
 class Parser {
 private:

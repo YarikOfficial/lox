@@ -1,4 +1,4 @@
-#include "Kalt.hpp"
+#include "Lox.hpp"
 
 #include <string>
 #include <vector>
@@ -7,17 +7,17 @@
 int main(int argc, char **argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
 
-    kalt::Kalt kalt;
+    lox::Lox lox;
     try {
         if (args.size() > 1) {
             std::println(stderr, "Usage: jlox [script]");
             exit(64);
         }
         else if (args.size() == 1) {
-            if (!kalt.runFile(args[0])) exit(64);
+            if (!lox.runFile(args[0])) exit(64);
         }
         else {
-            kalt.runPrompt();
+            lox.runPrompt();
         }
     }
     catch(const std::runtime_error& e) {

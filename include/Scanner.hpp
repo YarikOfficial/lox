@@ -5,7 +5,7 @@
 
 #include <vector>
 
-namespace kalt {
+namespace lox {
 
 class Scanner {
 private:

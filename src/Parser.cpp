@@ -1,6 +1,6 @@
 #include "Parser.hpp"
 
-namespace kalt {
+namespace lox {
 
 ExprPtr Parser::parse() {
     try {

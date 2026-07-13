@@ -3,7 +3,7 @@
 #include <variant>
 #include <string>
 
-namespace kalt {
+namespace lox {
 
 using Object = std::variant<
     std::monostate,

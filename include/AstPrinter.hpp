@@ -7,7 +7,7 @@
 #include <ostream>
 #include <variant>
 
-namespace kalt {
+namespace lox {
 
 inline std::string visitExpr(const Expr& expr);
 

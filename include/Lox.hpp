@@ -4,9 +4,9 @@
 
 #include <string>
 
-namespace kalt {
+namespace lox {
 
-class Kalt {
+class Lox {
 private:
     ErrorReporter reporter;
 public:

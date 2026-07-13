@@ -1,4 +1,4 @@
-#include "Kalt.hpp"
+#include "Lox.hpp"
 #include "Scanner.hpp"
 #include "Token.hpp"
 #include "Parser.hpp"
@@ -12,9 +12,9 @@
 #include <print>
 #include <list>
 
-namespace kalt {
+namespace lox {
 
-void Kalt::run(const std::string& source) {
+void Lox::run(const std::string& source) {
     Scanner scanner(source, reporter);
     std::vector<Token> tokens = scanner.scanTokens();
 
@@ -28,7 +28,7 @@ void Kalt::run(const std::string& source) {
     std::println("{}", visitExpr(*expression.get()));
 }
 
-bool Kalt::runFile(const std::string& path) {
+bool Lox::runFile(const std::string& path) {
     std::ifstream file(path);
     if (!file) throw std::runtime_error("Could not open file");
 
@@ -40,7 +40,7 @@ bool Kalt::runFile(const std::string& path) {
     return !reporter.hadError;
 }
 
-void Kalt::runPrompt() {
+void Lox::runPrompt() {
     std::string input;
 
     while(std::print("> "), std::getline(std::cin, input)) {

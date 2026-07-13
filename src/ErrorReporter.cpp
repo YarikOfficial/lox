@@ -3,7 +3,7 @@
 #include <print>
 #include <iostream>
 
-namespace kalt {
+namespace lox {
 
 void ErrorReporter::report(int line, const std::string& where, const std::string& message) {
     std::println(std::cerr, "[line {}] Error{}: {}", line, where, message);

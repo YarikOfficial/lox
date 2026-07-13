@@ -5,7 +5,7 @@
 
 #include <string>
 
-namespace kalt {
+namespace lox {
 
 class Token {
 public:

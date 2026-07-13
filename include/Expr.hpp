@@ -7,7 +7,7 @@
 #include <memory>
 #include <utility>
 
-namespace kalt {
+namespace lox {
 
 enum class ExprType
 {

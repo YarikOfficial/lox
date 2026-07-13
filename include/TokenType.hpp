@@ -1,6 +1,6 @@
 #pragma once
 
-namespace kalt {
+namespace lox {
 
 enum class TokenType {
     // Single-character tokens.
