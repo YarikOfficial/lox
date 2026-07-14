@@ -1,8 +1,5 @@
 #include "Lox.hpp"
-#include "Scanner.hpp"
 #include "Token.hpp"
-#include "Parser.hpp"
-#include "AstPrinter.hpp"
 
 #include <iostream>
 #include <fstream>
@@ -25,10 +22,10 @@ void Lox::run(const std::string& source) {
     // Stop if there was a syntax error
     if (reporter.hadError) return;
 
-    std::println("{}", visitExpr(*expression.get()));
+    interpreter.interpret(*expression);
 }
 
-bool Lox::runFile(const std::string& path) {
+void Lox::runFile(const std::string& path) {
     std::ifstream file(path);
     if (!file) throw std::runtime_error("Could not open file");
 
@@ -37,7 +34,8 @@ bool Lox::runFile(const std::string& path) {
 
     run(buffer.str());
 
-    return !reporter.hadError;
+    if (reporter.hadError) return;
+    if (reporter.hadRuntimeError) return;
 }
 
 void Lox::runPrompt() {

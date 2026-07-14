@@ -14,7 +14,10 @@ int main(int argc, char **argv) {
             exit(64);
         }
         else if (args.size() == 1) {
-            if (!lox.runFile(args[0])) exit(64);
+            lox.runFile(args[0]); 
+
+            if (lox.hadError()) return 65;
+            if (lox.hadRuntimeError()) return 70;
         }
         else {
             lox.runPrompt();

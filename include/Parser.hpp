@@ -35,12 +35,7 @@ private:
     ExprPtr primary();      // num str true false nil
 
     // Syntax Error Handling
-    void synchronize(); // Panic Mode
-
-    class ParseError : public std::runtime_error {
-    public:
-        ParseError() : std::runtime_error("") {}   
-    };
+    struct ParseError {};
 
     ParseError error(
             const Token& token,
@@ -56,6 +51,7 @@ public:
     { };
 
     ExprPtr parse();
+    void synchronize(); // Panic Mode
 };
 
 }

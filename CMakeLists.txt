@@ -15,6 +15,7 @@ set(LOX_SRC
     Scanner.cpp
     ErrorReporter.cpp
     Parser.cpp
+    Interpreter.cpp
 )
 list(TRANSFORM LOX_SRC PREPEND "src/")
 

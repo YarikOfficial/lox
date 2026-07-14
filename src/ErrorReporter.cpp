@@ -22,4 +22,13 @@ void ErrorReporter::error(const Token& token, const std::string& message) {
     }
 }
 
+void ErrorReporter::runtimeError(RuntimeError error) {
+    std::cerr << "[line " 
+              << error.token.line
+              << "] "
+              << error.what()
+              << std::endl;
+    hadRuntimeError = true;
+}
+
 }
