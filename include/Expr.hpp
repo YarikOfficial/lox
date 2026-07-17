@@ -15,7 +15,8 @@ enum class ExprType
     GROUPING,
     LITERAL,
     UNARY,
-    VARIABLE
+    VARIABLE,
+    ASSIGN,
 };
 
 struct Expr
@@ -26,6 +27,16 @@ struct Expr
 };
 
 using ExprPtr = std::unique_ptr<Expr>;
+
+struct ExprAssign : public Expr {
+    Token name;
+    ExprPtr value;
+
+    ExprAssign(const Token& name, ExprPtr value) : 
+        Expr(ExprType::ASSIGN),
+        name(name), value(std::move(value)) 
+        {}
+};
 
 struct ExprBinary : public Expr {
     ExprPtr left;

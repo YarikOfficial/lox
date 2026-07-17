@@ -32,6 +32,7 @@ private:
     void interpretExpr(const StmtExpr& stmt);
 
     Object evaluateExpr(const Expr& expr);
+    Object evaluateAssign(const ExprAssign& expr);
     Object evaluateLiteral(const ExprLiteral& expr);
     Object evaluateGrouping(const ExprGrouping& expr);
     Object evaluateUnary(const ExprUnary& expr);

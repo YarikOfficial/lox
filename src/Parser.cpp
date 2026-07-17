@@ -55,7 +55,25 @@ StmtPtr Parser::printStatement() {
 }
 
 ExprPtr Parser::expression() {
-    return equality();
+    return assignment();
+}
+
+ExprPtr Parser::assignment() {
+    ExprPtr expr = equality();
+
+    if (match({TokenType::EQUAL})) {
+        const Token& equals = previous();
+        ExprPtr value = assignment();
+
+        if (expr->type == ExprType::VARIABLE) {
+            const Token& name = static_cast<ExprVariable*>(expr.get())->name;
+            return std::make_unique<ExprAssign>(name, std::move(value));
+        }
+
+        error(equals, "Invalid assignment target.");
+    }
+
+    return expr;
 }
 
 ExprPtr Parser::equality() {

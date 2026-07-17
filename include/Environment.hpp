@@ -15,6 +15,7 @@ private:
 public:
     void define(const std::string& name, const Object& value);
     Object get(const Token& name);
+    void assign(const Token& name, const Object& value);
 };
     
 }

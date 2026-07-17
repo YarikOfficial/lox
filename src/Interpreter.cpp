@@ -85,6 +85,9 @@ Object Interpreter::evaluateExpr(const Expr& expr) {
         break;
     case ExprType::VARIABLE:
         return evaluateVariable(static_cast<const ExprVariable&>(expr));
+    case ExprType::ASSIGN: 
+        return evaluateAssign(static_cast<const ExprAssign&>(expr)); 
+        break;
     }
 
     std::unreachable();
@@ -114,6 +117,12 @@ Object Interpreter::evaluateUnary(const ExprUnary& expr) {
 
 Object Interpreter::evaluateVariable(const ExprVariable& expr) {
     return environment.get(expr.name);
+}
+
+Object Interpreter::evaluateAssign(const ExprAssign& expr) {
+    Object value = evaluateExpr(*expr.value);
+    environment.assign(expr.name, value);
+    return value;
 }
 
 Object Interpreter::evaluateBinary(const ExprBinary& expr) {

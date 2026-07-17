@@ -29,6 +29,7 @@ private:
     // Syntax Grammar
     StmtPtr declaration();
     StmtPtr varDeclaration();
+    ExprPtr assignment();
     StmtPtr statement();
     StmtPtr expressionStatement();
     StmtPtr printStatement();

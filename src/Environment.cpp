@@ -16,4 +16,15 @@ Object Environment::get(const Token& name) {
         "Undefined variable '" + name.lexeme + "'.");
 }
 
+void Environment::assign(const Token& name, const Object& value) {
+    auto it = values.find(name.lexeme);
+    if (it != values.end()) {
+        it->second = value;
+        return;
+    }
+
+    throw RuntimeError(name,
+        "Undefined variable '" + name.lexeme + "'.");
+}
+
 }
