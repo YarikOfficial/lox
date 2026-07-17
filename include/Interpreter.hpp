@@ -2,7 +2,10 @@
 
 #include "Object.hpp"
 #include "Expr.hpp"
+#include "Stmt.hpp"
 #include "ErrorReporter.hpp"
+
+#include <vector>
 
 namespace lox {
 
@@ -21,16 +24,20 @@ private:
     std::string stringify(const Object& object);
 
     // Interpreter
-    Object interpretLiteral(const ExprLiteral& expr);
-    Object interpretGrouping(const ExprGrouping& expr);
-    Object interpretUnary(const ExprUnary& expr);
-    Object interpretBinary(const ExprBinary& expr);
-    Object interpretExpr(const Expr& expr);
+    void interpretStmt(const Stmt& stmt);
+    void interpretPrint(const StmtPrint& stmt);
+    void interpretExpr(const StmtExpr& stmt);
+
+    Object evaluateExpr(const Expr& expr);
+    Object evaluateLiteral(const ExprLiteral& expr);
+    Object evaluateGrouping(const ExprGrouping& expr);
+    Object evaluateUnary(const ExprUnary& expr);
+    Object evaluateBinary(const ExprBinary& expr);
 
 public:
     Interpreter(ErrorReporter& reporter) : reporter(reporter) 
         {}
-    void interpret(const Expr& expr);
+    void interpret(const std::vector<StmtPtr>& statements);
 };
 
 }

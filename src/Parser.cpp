@@ -2,13 +2,32 @@
 
 namespace lox {
 
-ExprPtr Parser::parse() {
-    try {
-        return expression();
+std::vector<StmtPtr> Parser::parse() {
+    std::vector<StmtPtr> statements;
+
+    while (!isAtEnd()) {
+        statements.push_back(statement());
     }
-    catch (ParseError error) {
-        return nullptr;
-    }
+
+    return statements;
+}
+
+StmtPtr Parser::statement() {
+    if (match({TokenType::PRINT})) return printStatement();
+
+    return expressionStatement();
+}
+
+StmtPtr Parser::expressionStatement() {
+    ExprPtr expr = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after value.");
+    return std::make_unique<StmtExpr>(std::move(expr));
+}
+
+StmtPtr Parser::printStatement() {
+    ExprPtr value = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after value.");
+    return std::make_unique<StmtPrint>(std::move(value));
 }
 
 ExprPtr Parser::expression() {

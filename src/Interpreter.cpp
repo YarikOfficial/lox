@@ -3,12 +3,13 @@
 
 namespace lox {
 
-void Interpreter::interpret(const Expr& expr) {
+void Interpreter::interpret(const std::vector<StmtPtr>& statements) {
     try {
-        Object value = interpretExpr(expr);
-        std::println("{}", stringify(value));
+        for (const StmtPtr& statement : statements) {
+            interpretStmt(*statement);
+        }
     }
-    catch (RuntimeError error) {
+    catch (const RuntimeError& error) {
         reporter.runtimeError(error);
     }
 }
@@ -33,14 +34,58 @@ std::string Interpreter::stringify(const Object& object) {
     std::unreachable();
 }
 
-Object Interpreter::interpretLiteral(const ExprLiteral& expr) {
+void Interpreter::interpretStmt(const Stmt& stmt) {
+    switch (stmt.type) 
+    {
+    case StmtType::PRINT:
+        interpretPrint(static_cast<const StmtPrint&>(stmt));   
+        break;
+    case StmtType::EXPRESSION: 
+        interpretExpr(static_cast<const StmtExpr&>(stmt));   
+        break;
+    }
+}
+
+void Interpreter::interpretPrint(const StmtPrint& stmt) {
+    Object value = evaluateExpr(*stmt.expression);
+
+    std::println("{}", stringify(value));
+}
+
+void Interpreter::interpretExpr(const StmtExpr& stmt) {
+    evaluateExpr(*static_cast<const StmtExpr&>(stmt).expression);   
+}
+
+Object Interpreter::evaluateExpr(const Expr& expr) {
+    switch (expr.type)
+    {
+    case ExprType::BINARY: 
+        return evaluateBinary(static_cast<const ExprBinary&>(expr)); 
+        break;
+    case ExprType::GROUPING:
+        return evaluateGrouping(static_cast<const ExprGrouping&>(expr)); 
+        break;
+    case ExprType::LITERAL:
+        return evaluateLiteral(static_cast<const ExprLiteral&>(expr)); 
+        break;
+    case ExprType::UNARY:
+        return evaluateUnary(static_cast<const ExprUnary&>(expr)); 
+        break;
+    }
+
+    std::unreachable();
+}
+
+Object Interpreter::evaluateLiteral(const ExprLiteral& expr) {
     return expr.value;
 }
-Object Interpreter::interpretGrouping(const ExprGrouping& expr) {
-    return interpretExpr(*expr.expression);
+
+Object Interpreter::evaluateGrouping(const ExprGrouping& expr) {
+    return evaluateExpr(*expr.expression);
 }
-Object Interpreter::interpretUnary(const ExprUnary& expr) {
-    Object right = interpretExpr(*expr.right);
+
+Object Interpreter::evaluateUnary(const ExprUnary& expr) {
+    Object right = evaluateExpr(*expr.right);
 
     switch (expr.oper.type) {
         case TokenType::MINUS:
@@ -52,9 +97,10 @@ Object Interpreter::interpretUnary(const ExprUnary& expr) {
 
     std::unreachable();
 }
-Object Interpreter::interpretBinary(const ExprBinary& expr) {
-    Object left = interpretExpr(*expr.left);
-    Object right = interpretExpr(*expr.right);
+
+Object Interpreter::evaluateBinary(const ExprBinary& expr) {
+    Object left = evaluateExpr(*expr.left);
+    Object right = evaluateExpr(*expr.right);
 
     switch (expr.oper.type) {
         case TokenType::GREATER:
@@ -91,25 +137,6 @@ Object Interpreter::interpretBinary(const ExprBinary& expr) {
         case TokenType::STAR:
             checkNumberOperands(expr.oper, left, right);
             return get<double>(left) * get<double>(right);
-    }
-
-    std::unreachable();
-}
-Object Interpreter::interpretExpr(const Expr& expr) {
-    switch (expr.type)
-    {
-    case ExprType::BINARY: 
-        return interpretBinary(static_cast<const ExprBinary&>(expr)); 
-        break;
-    case ExprType::GROUPING:
-        return interpretGrouping(static_cast<const ExprGrouping&>(expr)); 
-        break;
-    case ExprType::LITERAL:
-        return interpretLiteral(static_cast<const ExprLiteral&>(expr)); 
-        break;
-    case ExprType::UNARY:
-        return interpretUnary(static_cast<const ExprUnary&>(expr)); 
-        break;
     }
 
     std::unreachable();

@@ -2,6 +2,7 @@
 
 #include "Token.hpp"
 #include "Expr.hpp"
+#include "Stmt.hpp"
 #include "ErrorReporter.hpp"
 
 #include <vector>
@@ -26,6 +27,9 @@ private:
     const Token& previous();
 
     // Syntax Grammar
+    StmtPtr statement();
+    StmtPtr expressionStatement();
+    StmtPtr printStatement();
     ExprPtr expression();
     ExprPtr equality();     // != ==
     ExprPtr comparison();   // > >= < <=
@@ -50,7 +54,7 @@ public:
             reporter(reporter)
     { };
 
-    ExprPtr parse();
+    std::vector<StmtPtr> parse();
     void synchronize(); // Panic Mode
 };
 

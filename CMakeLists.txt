@@ -26,6 +26,31 @@ add_executable(test test/Test.cpp)
 target_link_libraries(lox liblox)
 target_link_libraries(test liblox)
 
+# Make lib name not stupid
+set_target_properties(liblox PROPERTIES
+    OUTPUT_NAME "lox"
+)
+
+
+# Debug Options
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    add_compile_options(
+        -Wall
+        -Wextra
+        -Wpedantic
+        -fsanitize=address
+        -fsanitize=undefined
+        -fno-omit-frame-pointer
+        -g
+        -O0
+    )
+
+    add_link_options(
+        -fsanitize=address
+        -fsanitize=undefined
+    )
+endif()
+
 # Auto-run
 add_custom_target(
     run 

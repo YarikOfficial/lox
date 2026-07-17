@@ -17,12 +17,12 @@ void Lox::run(const std::string& source) {
 
     Parser parser(tokens, reporter);
 
-    ExprPtr expression = parser.parse();
+    std::vector<StmtPtr> statements = parser.parse();
 
     // Stop if there was a syntax error
     if (reporter.hadError) return;
 
-    interpreter.interpret(*expression);
+    interpreter.interpret(statements);
 }
 
 void Lox::runFile(const std::string& path) {
@@ -33,9 +33,6 @@ void Lox::runFile(const std::string& path) {
     buffer << file.rdbuf();
 
     run(buffer.str());
-
-    if (reporter.hadError) return;
-    if (reporter.hadRuntimeError) return;
 }
 
 void Lox::runPrompt() {
