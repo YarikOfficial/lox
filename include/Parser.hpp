@@ -27,6 +27,8 @@ private:
     const Token& previous();
 
     // Syntax Grammar
+    StmtPtr declaration();
+    StmtPtr varDeclaration();
     StmtPtr statement();
     StmtPtr expressionStatement();
     StmtPtr printStatement();

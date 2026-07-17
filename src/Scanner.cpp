@@ -20,7 +20,7 @@ const std::unordered_map<std::string, TokenType> keywords = {
     {"this",   TokenType::THIS},
     {"true",   TokenType::TRUE},
     {"var",    TokenType::VAR},
-    {"while",  TokenType::WHILE}
+    {"while",  TokenType::WHILE},
 };
 
 bool Scanner::isAtEnd() {
@@ -57,6 +57,16 @@ void Scanner::scanToken() {
                 while (peek() != '\n' && !isAtEnd()) advance();
             else
                 addToken(TokenType::SLASH);
+            break;
+        case '=':
+            if (match('='))
+                addToken(TokenType::EQUAL_EQUAL);
+            else
+                addToken(TokenType::EQUAL);
+            break;
+        case '!':
+            if (match('='))
+                addToken(TokenType::BANG_EQUAL);
             break;
 
         case ' ':

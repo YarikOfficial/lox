@@ -4,6 +4,7 @@
 #include "Expr.hpp"
 #include "Stmt.hpp"
 #include "ErrorReporter.hpp"
+#include "Environment.hpp"
 
 #include <vector>
 
@@ -13,6 +14,7 @@ class Interpreter {
 private:
     // Interpreter State
     ErrorReporter& reporter;
+    Environment environment;
 
     // Interpreter Helpers
     bool isTruthy(const Object& object);
@@ -25,6 +27,7 @@ private:
 
     // Interpreter
     void interpretStmt(const Stmt& stmt);
+    void interpretVar(const StmtVar& stmt);
     void interpretPrint(const StmtPrint& stmt);
     void interpretExpr(const StmtExpr& stmt);
 
@@ -32,6 +35,7 @@ private:
     Object evaluateLiteral(const ExprLiteral& expr);
     Object evaluateGrouping(const ExprGrouping& expr);
     Object evaluateUnary(const ExprUnary& expr);
+    Object evaluateVariable(const ExprVariable& expr);
     Object evaluateBinary(const ExprBinary& expr);
 
 public:

@@ -6,10 +6,34 @@ std::vector<StmtPtr> Parser::parse() {
     std::vector<StmtPtr> statements;
 
     while (!isAtEnd()) {
-        statements.push_back(statement());
+        statements.push_back(declaration());
     }
 
     return statements;
+}
+
+StmtPtr Parser::declaration() {
+    try {
+        if (match({TokenType::VAR})) return varDeclaration();
+
+        return statement();
+    }
+    catch (const ParseError& error) {
+        synchronize();
+        return nullptr;
+    }
+}
+
+StmtPtr Parser::varDeclaration() {
+    Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
+
+    ExprPtr initializer = nullptr;
+    if (match({TokenType::EQUAL})) {
+        initializer = expression();
+    }
+
+    consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
+    return std::make_unique<StmtVar>(name, std::move(initializer));
 }
 
 StmtPtr Parser::statement() {
@@ -120,6 +144,8 @@ ExprPtr Parser::primary() {
         return std::make_unique<ExprLiteral>(std::monostate{});
     if (match({TokenType::NUMBER, TokenType::STRING}))
         return std::make_unique<ExprLiteral>(previous().literal);
+    if (match({TokenType::IDENTIFIER}))
+        return std::make_unique<ExprVariable>(previous());
     if (match({TokenType::LEFT_PAREN})) {
         ExprPtr expr = expression();
         consume(TokenType::RIGHT_PAREN, "Expect ')' after expression.");

@@ -14,7 +14,8 @@ enum class ExprType
     BINARY,
     GROUPING,
     LITERAL,
-    UNARY
+    UNARY,
+    VARIABLE
 };
 
 struct Expr
@@ -31,9 +32,9 @@ struct ExprBinary : public Expr {
     Token oper;
     ExprPtr right;
 
-    ExprBinary(ExprPtr left, Token oper, ExprPtr right) : 
+    ExprBinary(ExprPtr left, const Token& oper, ExprPtr right) : 
         Expr(ExprType::BINARY), left(std::move(left)), 
-        oper(std::move(oper)), right(std::move(right)) 
+        oper(oper), right(std::move(right)) 
         {}
 };
 
@@ -47,7 +48,7 @@ struct ExprGrouping : public Expr {
 struct ExprLiteral : public Expr {
     Object value;
 
-    ExprLiteral(Object value) : 
+    ExprLiteral(const Object& value) : 
         Expr(ExprType::LITERAL), value(value) {}
 };
 
@@ -55,9 +56,17 @@ struct ExprUnary : public Expr {
     Token oper;
     ExprPtr right;
 
-    ExprUnary(Token oper, ExprPtr right) : 
-        Expr(ExprType::UNARY), oper(std::move(oper)), 
+    ExprUnary(const Token& oper, ExprPtr right) : 
+        Expr(ExprType::UNARY), oper(oper), 
         right(std::move(right)) {}
+};
+
+struct ExprVariable : public Expr {
+    Token name;
+
+    ExprVariable(const Token& name) : 
+        Expr(ExprType::VARIABLE),
+        name(name) {}
 };
 
 }

@@ -43,7 +43,19 @@ void Interpreter::interpretStmt(const Stmt& stmt) {
     case StmtType::EXPRESSION: 
         interpretExpr(static_cast<const StmtExpr&>(stmt));   
         break;
+    case StmtType::VAR: 
+        interpretVar(static_cast<const StmtVar&>(stmt));   
+        break;
     }
+}
+
+void Interpreter::interpretVar(const StmtVar& stmt) {
+    Object value = std::monostate{};
+    if (stmt.initializer != nullptr) {
+        value = evaluateExpr(*stmt.initializer);
+    }
+
+    environment.define(stmt.name.lexeme, value);
 }
 
 void Interpreter::interpretPrint(const StmtPrint& stmt) {
@@ -71,6 +83,8 @@ Object Interpreter::evaluateExpr(const Expr& expr) {
     case ExprType::UNARY:
         return evaluateUnary(static_cast<const ExprUnary&>(expr)); 
         break;
+    case ExprType::VARIABLE:
+        return evaluateVariable(static_cast<const ExprVariable&>(expr));
     }
 
     std::unreachable();
@@ -98,6 +112,10 @@ Object Interpreter::evaluateUnary(const ExprUnary& expr) {
     std::unreachable();
 }
 
+Object Interpreter::evaluateVariable(const ExprVariable& expr) {
+    return environment.get(expr.name);
+}
+
 Object Interpreter::evaluateBinary(const ExprBinary& expr) {
     Object left = evaluateExpr(*expr.left);
     Object right = evaluateExpr(*expr.right);
@@ -117,7 +135,7 @@ Object Interpreter::evaluateBinary(const ExprBinary& expr) {
             return get<double>(left) <= get<double>(right);
         case TokenType::BANG_EQUAL:
             return !isEqual(left, right);
-        case TokenType::EQUAL:
+        case TokenType::EQUAL_EQUAL:
             return isEqual(left, right);
         case TokenType::MINUS:
             checkNumberOperands(expr.oper, left, right);

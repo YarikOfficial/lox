@@ -16,6 +16,7 @@ set(LOX_SRC
     ErrorReporter.cpp
     Parser.cpp
     Interpreter.cpp
+    Environment.cpp
 )
 list(TRANSFORM LOX_SRC PREPEND "src/")
 
@@ -30,7 +31,6 @@ target_link_libraries(test liblox)
 set_target_properties(liblox PROPERTIES
     OUTPUT_NAME "lox"
 )
-
 
 # Debug Options
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")

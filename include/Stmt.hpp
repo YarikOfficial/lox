@@ -8,6 +8,7 @@ enum class StmtType
 {
     EXPRESSION,
     PRINT,
+    VAR,
 };
 
 struct Stmt
@@ -34,6 +35,17 @@ struct StmtPrint : public Stmt {
     StmtPrint(ExprPtr expression) : 
         Stmt(StmtType::PRINT),
         expression(std::move(expression)) 
+        {}
+};
+
+struct StmtVar : public Stmt {
+    Token name;
+    ExprPtr initializer;
+
+    StmtVar(const Token& name, ExprPtr expression) : 
+        Stmt(StmtType::VAR),
+        name(name),
+        initializer(std::move(expression)) 
         {}
 };
 
