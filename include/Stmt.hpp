@@ -2,6 +2,8 @@
 
 #include "Expr.hpp"
 
+#include <vector>
+
 namespace lox {
 
 enum class StmtType
@@ -9,6 +11,7 @@ enum class StmtType
     EXPRESSION,
     PRINT,
     VAR,
+    BLOCK,
 };
 
 struct Stmt
@@ -19,6 +22,15 @@ struct Stmt
 };
 
 using StmtPtr = std::unique_ptr<Stmt>;
+
+struct StmtBlock : public Stmt {
+    std::vector<StmtPtr> statements;
+
+    StmtBlock(std::vector<StmtPtr> statements) : 
+        Stmt(StmtType::BLOCK),
+        statements(std::move(statements)) 
+    { }
+};
 
 struct StmtExpr : public Stmt {
     ExprPtr expression;

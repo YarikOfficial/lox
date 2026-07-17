@@ -14,7 +14,7 @@ class Interpreter {
 private:
     // Interpreter State
     ErrorReporter& reporter;
-    Environment environment;
+    std::shared_ptr<Environment> environment;
 
     // Interpreter Helpers
     bool isTruthy(const Object& object);
@@ -30,6 +30,8 @@ private:
     void interpretVar(const StmtVar& stmt);
     void interpretPrint(const StmtPrint& stmt);
     void interpretExpr(const StmtExpr& stmt);
+    void interpretBlock(const std::vector<StmtPtr>& statements,
+                        std::shared_ptr<Environment> environment);
 
     Object evaluateExpr(const Expr& expr);
     Object evaluateAssign(const ExprAssign& expr);
@@ -40,8 +42,10 @@ private:
     Object evaluateBinary(const ExprBinary& expr);
 
 public:
-    Interpreter(ErrorReporter& reporter) : reporter(reporter) 
-        {}
+    Interpreter(ErrorReporter& reporter) : 
+        reporter(reporter), 
+        environment(std::make_shared<Environment>(nullptr)) 
+    { }
     void interpret(const std::vector<StmtPtr>& statements);
 };
 

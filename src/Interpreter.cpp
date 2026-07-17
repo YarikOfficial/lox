@@ -37,16 +37,39 @@ std::string Interpreter::stringify(const Object& object) {
 void Interpreter::interpretStmt(const Stmt& stmt) {
     switch (stmt.type) 
     {
-    case StmtType::PRINT:
-        interpretPrint(static_cast<const StmtPrint&>(stmt));   
+    case StmtType::VAR: 
+        interpretVar(static_cast<const StmtVar&>(stmt));   
         break;
     case StmtType::EXPRESSION: 
         interpretExpr(static_cast<const StmtExpr&>(stmt));   
         break;
-    case StmtType::VAR: 
-        interpretVar(static_cast<const StmtVar&>(stmt));   
+    case StmtType::PRINT:
+        interpretPrint(static_cast<const StmtPrint&>(stmt));   
+        break;
+    case StmtType::BLOCK:
+        interpretBlock(static_cast<const StmtBlock&>(stmt).statements,
+                        environment);   
         break;
     }
+}
+
+void Interpreter::interpretBlock(const std::vector<StmtPtr>& statements,
+                                std::shared_ptr<Environment> environment) {
+    std::shared_ptr<Environment> previous = this->environment;
+
+    try {
+        this->environment = environment;
+
+        for (const StmtPtr& statement : statements) {
+            interpretStmt(*statement);
+        }
+    }
+    catch (...) {
+        this->environment = previous;    
+        throw;
+    }
+
+    this->environment = previous;    
 }
 
 void Interpreter::interpretVar(const StmtVar& stmt) {
@@ -55,7 +78,7 @@ void Interpreter::interpretVar(const StmtVar& stmt) {
         value = evaluateExpr(*stmt.initializer);
     }
 
-    environment.define(stmt.name.lexeme, value);
+    environment->define(stmt.name.lexeme, value);
 }
 
 void Interpreter::interpretPrint(const StmtPrint& stmt) {
@@ -116,12 +139,12 @@ Object Interpreter::evaluateUnary(const ExprUnary& expr) {
 }
 
 Object Interpreter::evaluateVariable(const ExprVariable& expr) {
-    return environment.get(expr.name);
+    return environment->get(expr.name);
 }
 
 Object Interpreter::evaluateAssign(const ExprAssign& expr) {
     Object value = evaluateExpr(*expr.value);
-    environment.assign(expr.name, value);
+    environment->assign(expr.name, value);
     return value;
 }
 

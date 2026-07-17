@@ -37,7 +37,10 @@ StmtPtr Parser::varDeclaration() {
 }
 
 StmtPtr Parser::statement() {
-    if (match({TokenType::PRINT})) return printStatement();
+    if (match({TokenType::PRINT})) 
+        return printStatement();
+    if (match({TokenType::LEFT_BRACE})) 
+        return std::make_unique<StmtBlock>(block());
 
     return expressionStatement();
 }
@@ -52,6 +55,17 @@ StmtPtr Parser::printStatement() {
     ExprPtr value = expression();
     consume(TokenType::SEMICOLON, "Expect ';' after value.");
     return std::make_unique<StmtPrint>(std::move(value));
+}
+
+std::vector<StmtPtr> Parser::block() {
+    std::vector<StmtPtr> statements;
+
+    while (!check(TokenType::RIGHT_BRACE) && !isAtEnd()) {
+        statements.push_back(declaration());
+    }
+
+    consume(TokenType::RIGHT_BRACE, "Expect '}' after block.");
+    return statements;
 }
 
 ExprPtr Parser::expression() {

@@ -29,11 +29,13 @@ private:
     // Syntax Grammar
     StmtPtr declaration();
     StmtPtr varDeclaration();
-    ExprPtr assignment();
     StmtPtr statement();
     StmtPtr expressionStatement();
     StmtPtr printStatement();
+    std::vector<StmtPtr> block();
+
     ExprPtr expression();
+    ExprPtr assignment();
     ExprPtr equality();     // != ==
     ExprPtr comparison();   // > >= < <=
     ExprPtr term();         // - +
