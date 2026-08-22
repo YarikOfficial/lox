@@ -37,24 +37,38 @@ std::string Interpreter::stringify(const Object& object) {
 void Interpreter::interpretStmt(const Stmt& stmt) {
     switch (stmt.type) 
     {
+    case StmtType::FUNCTION:
+        interpretFunction(static_cast<const StmtFunction&>(stmt));
+        break;
     case StmtType::VAR: 
         interpretVar(static_cast<const StmtVar&>(stmt));   
         break;
     case StmtType::EXPRESSION: 
         interpretExpr(static_cast<const StmtExpr&>(stmt));   
         break;
+    case StmtType::IF:
+        interpretIf(static_cast<const StmtIf&>(stmt));
+        break;
+    case StmtType::WHILE:
+        interpretWhile(static_cast<const StmtWhile&>(stmt));
+        break;
     case StmtType::PRINT:
         interpretPrint(static_cast<const StmtPrint&>(stmt));   
         break;
     case StmtType::BLOCK:
         interpretBlock(static_cast<const StmtBlock&>(stmt).statements,
-                        environment);   
+                       environment);   
         break;
     }
 }
 
+void Interpreter::interpretFunction(const StmtFunction& stmt) {
+    auto function = std::make_shared<Function>(stmt);
+    environment->define(stmt.name.lexeme, function);
+}
+
 void Interpreter::interpretBlock(const std::vector<StmtPtr>& statements,
-                                std::shared_ptr<Environment> environment) {
+                                const std::shared_ptr<Environment>& environment) {
     std::shared_ptr<Environment> previous = this->environment;
 
     try {
@@ -88,14 +102,35 @@ void Interpreter::interpretPrint(const StmtPrint& stmt) {
 }
 
 void Interpreter::interpretExpr(const StmtExpr& stmt) {
-    evaluateExpr(*static_cast<const StmtExpr&>(stmt).expression);   
+    evaluateExpr(*stmt.expression);   
+}
+
+void Interpreter::interpretIf(const StmtIf& stmt) {
+    if (isTruthy(evaluateExpr(*stmt.condition))) {
+        interpretStmt(*stmt.thenBranch);
+    }
+    else if (stmt.elseBranch != nullptr) {
+        interpretStmt(*stmt.elseBranch);
+    }
+}
+
+void Interpreter::interpretWhile(const StmtWhile& stmt) {
+    while (isTruthy(evaluateExpr(*stmt.condition))) {
+        interpretStmt(*stmt.body);
+    }
 }
 
 Object Interpreter::evaluateExpr(const Expr& expr) {
     switch (expr.type)
     {
+    case ExprType::CALL:
+        return evaluateCall(static_cast<const ExprCall&>(expr));
+        break;
     case ExprType::BINARY: 
         return evaluateBinary(static_cast<const ExprBinary&>(expr)); 
+        break;
+    case ExprType::LOGICAL: 
+        return evaluateLogical(static_cast<const ExprLogical&>(expr)); 
         break;
     case ExprType::GROUPING:
         return evaluateGrouping(static_cast<const ExprGrouping&>(expr)); 
@@ -146,6 +181,47 @@ Object Interpreter::evaluateAssign(const ExprAssign& expr) {
     Object value = evaluateExpr(*expr.value);
     environment->assign(expr.name, value);
     return value;
+}
+
+Object Interpreter::evaluateLogical(const ExprLogical& expr) {
+    Object left = evaluateExpr(*expr.left);
+    
+    if (expr.oper.type == TokenType::OR) {
+        if (isTruthy(left)) return left;
+    }
+    else {
+        if (!isTruthy(left)) return left;
+    }
+
+    return evaluateExpr(*expr.right);
+}
+
+Object Interpreter::evaluateCall(const ExprCall& expr) {
+    Object callee = evaluateExpr(*expr.callee);
+
+    std::vector<Object> arguments;
+    for (const ExprPtr& argument : expr.arguments) {
+        arguments.push_back(evaluateExpr(*argument));
+    }
+
+    if (!std::holds_alternative<std::shared_ptr<Callable>>(callee)) {
+        throw RuntimeError(
+            expr.paren, "Can only call functions and classes."
+        );
+    }
+
+    auto function = std::get<std::shared_ptr<Callable>>(callee);
+
+    if (arguments.size() != function->arity()) {
+        throw RuntimeError(
+            expr.paren,
+            "Expected " + std::to_string(function->arity()) +
+            " arguments but got " +
+            std::to_string(arguments.size()) + "."
+        );
+    }
+
+    return function->call(*this, arguments);
 }
 
 Object Interpreter::evaluateBinary(const ExprBinary& expr) {

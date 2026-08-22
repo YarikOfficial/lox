@@ -22,7 +22,11 @@ void Lox::run(const std::string& source) {
     // Stop if there was a syntax error
     if (reporter.hadError) return;
 
-    interpreter.interpret(statements);
+    // ast takes ownership to preserve data between REPL commands
+    for (StmtPtr& statement : statements) {
+        interpreter.interpret(statements);
+        ast.push_back(std::move(statement));
+    }
 }
 
 void Lox::runFile(const std::string& path) {

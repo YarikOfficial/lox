@@ -55,18 +55,22 @@ void Scanner::scanToken() {
             if (match('/'))
                 // Skip comment untill next line
                 while (peek() != '\n' && !isAtEnd()) advance();
-            else
-                addToken(TokenType::SLASH);
+            else            addToken(TokenType::SLASH);
             break;
         case '=':
-            if (match('='))
-                addToken(TokenType::EQUAL_EQUAL);
-            else
-                addToken(TokenType::EQUAL);
+            if (match('=')) addToken(TokenType::EQUAL_EQUAL);
+            else            addToken(TokenType::EQUAL);
+            break;
+        case '>':
+            if (match('=')) addToken(TokenType::GREATER_EQUAL);
+            else            addToken(TokenType::GREATER);
+            break;
+        case '<':
+            if (match('=')) addToken(TokenType::LESS_EQUAL);
+            else            addToken(TokenType::LESS);
             break;
         case '!':
-            if (match('='))
-                addToken(TokenType::BANG_EQUAL);
+            if (match('=')) addToken(TokenType::BANG_EQUAL);
             break;
 
         case ' ':

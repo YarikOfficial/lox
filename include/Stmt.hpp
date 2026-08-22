@@ -12,6 +12,9 @@ enum class StmtType
     PRINT,
     VAR,
     BLOCK,
+    IF,
+    WHILE,
+    FUNCTION,
 };
 
 struct Stmt
@@ -22,6 +25,44 @@ struct Stmt
 };
 
 using StmtPtr = std::unique_ptr<Stmt>;
+
+struct StmtFunction : public Stmt {
+    Token name;
+    std::vector<Token> params;
+    std::vector<StmtPtr> body;
+
+    StmtFunction(Token name, std::vector<Token> params,
+                 std::vector<StmtPtr> body) :
+        Stmt(StmtType::FUNCTION),
+        name(std::move(name)),
+        params(std::move(params)),
+        body(std::move(body))
+    { }
+};
+
+struct StmtWhile : public Stmt {
+    ExprPtr condition;
+    StmtPtr body;
+
+    StmtWhile(ExprPtr condition, StmtPtr body) : 
+        Stmt(StmtType::WHILE),
+        condition(std::move(condition)),
+        body(std::move(body))
+    { }
+};
+
+struct StmtIf : public Stmt {
+    ExprPtr condition;
+    StmtPtr thenBranch;
+    StmtPtr elseBranch;
+
+    StmtIf(ExprPtr condition, StmtPtr thenBranch, StmtPtr elseBranch) :
+            Stmt(StmtType::IF),
+            condition(std::move(condition)),
+            thenBranch(std::move(thenBranch)),
+            elseBranch(std::move(elseBranch)) 
+        { }
+};
 
 struct StmtBlock : public Stmt {
     std::vector<StmtPtr> statements;

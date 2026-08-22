@@ -28,19 +28,27 @@ private:
 
     // Syntax Grammar
     StmtPtr declaration();
+    StmtPtr function(const std::string& kind);
     StmtPtr varDeclaration();
     StmtPtr statement();
+    StmtPtr ifStatement();
+    StmtPtr whileStatement();
+    StmtPtr forStatement();
     StmtPtr expressionStatement();
     StmtPtr printStatement();
     std::vector<StmtPtr> block();
 
     ExprPtr expression();
     ExprPtr assignment();
+    ExprPtr logic_or();     // or
+    ExprPtr logic_and();    // and
     ExprPtr equality();     // != ==
     ExprPtr comparison();   // > >= < <=
     ExprPtr term();         // - +
     ExprPtr factor();       // / *
     ExprPtr unary();        // ! -
+    ExprPtr call();
+    ExprPtr finishCall(ExprPtr callee);
     ExprPtr primary();      // num str true false nil
 
     // Syntax Error Handling

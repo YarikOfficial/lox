@@ -17,6 +17,7 @@ set(LOX_SRC
     Parser.cpp
     Interpreter.cpp
     Environment.cpp
+    Function.cpp
 )
 list(TRANSFORM LOX_SRC PREPEND "src/")
 

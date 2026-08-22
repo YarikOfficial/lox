@@ -14,6 +14,8 @@ private:
     ErrorReporter reporter;
     Interpreter interpreter;
 
+    std::vector<StmtPtr> ast;
+
 public:
     Lox() : reporter(), interpreter(reporter) {}
     void run(const std::string& source);

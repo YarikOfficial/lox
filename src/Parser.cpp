@@ -1,4 +1,5 @@
 #include "Parser.hpp"
+#include <iostream>
 
 namespace lox {
 
@@ -14,6 +15,7 @@ std::vector<StmtPtr> Parser::parse() {
 
 StmtPtr Parser::declaration() {
     try {
+        if (match({TokenType::FUN})) return function("function");
         if (match({TokenType::VAR})) return varDeclaration();
 
         return statement();
@@ -22,6 +24,33 @@ StmtPtr Parser::declaration() {
         synchronize();
         return nullptr;
     }
+}
+
+StmtPtr Parser::function(const std::string& kind) {
+    Token name = consume(TokenType::IDENTIFIER, "Expect " + kind + " name.");
+
+    consume(TokenType::LEFT_PAREN, "Expect '(' after " + kind + " name.");
+    std::vector<Token> parameters;
+    if (!check(TokenType::RIGHT_PAREN)) {
+        do {
+            if (parameters.size() >= 255) {
+                error(peek(), "Can't have more than 255 parameters.");
+            }
+
+            parameters.push_back(
+                consume(TokenType::IDENTIFIER, "Expect parameter name.")
+            );
+        } while (match({TokenType::COMMA}));
+    }
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after parameters.");
+
+    consume(TokenType::LEFT_BRACE, "Expect '{' before " + kind + " body.");
+    std::vector<StmtPtr> body = block();
+    return std::make_unique<StmtFunction>(
+        std::move(name), 
+        std::move(parameters), 
+        std::move(body)
+    );
 }
 
 StmtPtr Parser::varDeclaration() {
@@ -37,12 +66,101 @@ StmtPtr Parser::varDeclaration() {
 }
 
 StmtPtr Parser::statement() {
+    if (match({TokenType::IF}))
+        return ifStatement();
+    if (match({TokenType::WHILE}))
+        return whileStatement();
+    if (match({TokenType::FOR}))
+        return forStatement();
     if (match({TokenType::PRINT})) 
         return printStatement();
     if (match({TokenType::LEFT_BRACE})) 
         return std::make_unique<StmtBlock>(block());
 
     return expressionStatement();
+}
+
+StmtPtr Parser::ifStatement() {
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'if'.");
+    ExprPtr condition = expression();
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after if condition.");
+
+    StmtPtr thenBranch = statement();
+    StmtPtr elseBranch = nullptr;
+    if (match({TokenType::ELSE})) {
+        elseBranch = statement();
+    }
+
+    return std::make_unique<StmtIf>(
+        std::move(condition), 
+        std::move(thenBranch), 
+        std::move(elseBranch)
+    );
+}
+
+StmtPtr Parser::whileStatement() {
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'while'.");
+    ExprPtr condition = expression();
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after condition.");
+    StmtPtr body = statement();
+
+    return std::make_unique<StmtWhile>(
+        std::move(condition),
+        std::move(body)
+    );
+}
+
+StmtPtr Parser::forStatement() {
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'for'.");
+
+    StmtPtr initializer = nullptr;
+    if (match({TokenType::SEMICOLON})) {
+        initializer = nullptr;
+    }
+    else if (match({TokenType::VAR})) {
+        initializer = varDeclaration();
+    }
+    else {
+        initializer = expressionStatement();
+    }
+
+    ExprPtr condition = nullptr;
+    if (!check(TokenType::SEMICOLON)) {
+        condition = expression();
+    }
+    consume(TokenType::SEMICOLON, "Expect ';' after loop condition.");
+
+    ExprPtr increment = nullptr;
+    if (!check(TokenType::RIGHT_PAREN)) {
+        increment = expression();
+    }
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after for clauses.");
+
+    StmtPtr body = statement();
+
+    if (increment != nullptr) {
+        std::vector<StmtPtr> stmts;
+        stmts.push_back(std::move(body));
+        stmts.push_back(std::make_unique<StmtExpr>(std::move(increment)));
+        body = std::make_unique<StmtBlock>(std::move(stmts));
+    }
+
+    if (condition == nullptr) {
+        condition = std::make_unique<ExprLiteral>(true);
+    }
+    body = std::make_unique<StmtWhile>(
+        std::move(condition), 
+        std::move(body)
+    );
+
+    if (initializer != nullptr) {
+        std::vector<StmtPtr> stmts;
+        stmts.push_back(std::move(initializer));
+        stmts.push_back(std::move(body));
+        body = std::make_unique<StmtBlock>(std::move(stmts));
+    }
+
+    return body;
 }
 
 StmtPtr Parser::expressionStatement() {
@@ -73,7 +191,7 @@ ExprPtr Parser::expression() {
 }
 
 ExprPtr Parser::assignment() {
-    ExprPtr expr = equality();
+    ExprPtr expr = logic_or();
 
     if (match({TokenType::EQUAL})) {
         const Token& equals = previous();
@@ -85,6 +203,38 @@ ExprPtr Parser::assignment() {
         }
 
         error(equals, "Invalid assignment target.");
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::logic_or() {
+    ExprPtr expr = logic_and();
+
+    while (match({TokenType::OR})) {
+        const Token& op = previous();
+        ExprPtr right = logic_and();
+        expr = std::make_unique<ExprLogical>(
+            std::move(expr), 
+            op, 
+            std::move(right)
+        );
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::logic_and() {
+    ExprPtr expr = equality();
+
+    while (match({TokenType::AND})) {
+        const Token& op = previous();
+        ExprPtr right = equality();
+        expr = std::make_unique<ExprLogical>(
+            std::move(expr), 
+            op, 
+            std::move(right)
+        );
     }
 
     return expr;
@@ -164,7 +314,42 @@ ExprPtr Parser::unary() {
         return std::make_unique<ExprUnary>(op, std::move(right));
     }
 
-    return primary();
+    return call();
+}
+
+ExprPtr Parser::call() {
+    ExprPtr expr = primary();
+
+    while (true) {
+        if (match({TokenType::LEFT_PAREN})) {
+            expr = finishCall(std::move(expr));
+        }
+        else break;
+    }
+
+    return expr;
+}
+
+ExprPtr Parser::finishCall(ExprPtr callee) {
+    std::vector<ExprPtr> arguments;
+
+    if (!check(TokenType::RIGHT_PAREN)) {
+        do {
+            if (arguments.size() >= 255) {
+                error(peek(), "Can't have more than 255 arguments.");
+            }
+            arguments.push_back(std::move(expression()));
+        } while (match({TokenType::COMMA}));
+    }
+
+    Token paren = consume(TokenType::RIGHT_PAREN,
+                          "Expect ')' after arguments.");
+
+    return std::make_unique<ExprCall>(
+        std::move(callee), 
+        paren, 
+        std::move(arguments)
+    );
 }
 
 ExprPtr Parser::primary() {

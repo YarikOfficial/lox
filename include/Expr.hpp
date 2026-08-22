@@ -6,6 +6,7 @@
 #include <variant>
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace lox {
 
@@ -14,9 +15,11 @@ enum class ExprType
     BINARY,
     GROUPING,
     LITERAL,
+    LOGICAL,
     UNARY,
     VARIABLE,
     ASSIGN,
+    CALL,
 };
 
 struct Expr
@@ -47,6 +50,32 @@ struct ExprBinary : public Expr {
         Expr(ExprType::BINARY), left(std::move(left)), 
         oper(oper), right(std::move(right)) 
         {}
+};
+
+struct ExprLogical : public Expr {
+    ExprPtr left;
+    Token oper;
+    ExprPtr right;
+
+    ExprLogical(ExprPtr left, const Token& oper, ExprPtr right) :
+        Expr(ExprType::LOGICAL),
+        left(std::move(left)), oper(oper), right(std::move(right))
+    { }
+};
+
+struct ExprCall : public Expr {
+    ExprPtr callee;
+    Token paren;
+    std::vector<ExprPtr> arguments;
+
+    ExprCall(ExprPtr callee, 
+             const Token& paren, 
+             std::vector<ExprPtr> arguments) :
+        Expr(ExprType::CALL),
+        callee(std::move(callee)),
+        paren(paren),
+        arguments(std::move(arguments))
+    { }
 };
 
 struct ExprGrouping : public Expr {
