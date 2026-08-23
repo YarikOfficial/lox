@@ -76,8 +76,21 @@ StmtPtr Parser::statement() {
         return printStatement();
     if (match({TokenType::LEFT_BRACE})) 
         return std::make_unique<StmtBlock>(block());
+    if (match({TokenType::RETURN}))
+        return returnStatement();
 
     return expressionStatement();
+}
+
+StmtPtr Parser::returnStatement() {
+    Token keyword = previous();
+    ExprPtr value = nullptr;
+    if (!check(TokenType::SEMICOLON)) {
+        value = expression();
+    }
+
+    consume(TokenType::SEMICOLON, "Expect ';' after return value.");
+    return std::make_unique<StmtReturn>(keyword, std::move(value));
 }
 
 StmtPtr Parser::ifStatement() {

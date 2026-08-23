@@ -8,10 +8,13 @@ namespace lox {
 
 class Function : public Callable {
 private:
-public:
     const StmtFunction& declaration;
-    Function(const StmtFunction& declaration) :
-        declaration(declaration)
+    std::shared_ptr<Environment> closure;
+public:
+    Function(const StmtFunction& declaration,
+             std::shared_ptr<Environment> closure) :
+        declaration(declaration),
+        closure(closure)
     { }
 
     int arity() override;

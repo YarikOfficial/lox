@@ -10,7 +10,7 @@ int Function::arity() {
 Object Function::call(Interpreter& interpreter, 
                       const std::vector<Object>& arguments)
 {
-    auto environment = std::make_shared<Environment>(interpreter.globals);
+    auto environment = std::make_shared<Environment>(closure);
     for (std::size_t i = 0; i < declaration.params.size(); ++i) {
         environment->define(
             declaration.params.at(i).lexeme,
@@ -18,7 +18,12 @@ Object Function::call(Interpreter& interpreter,
         );
     }
 
-    interpreter.interpretBlock(declaration.body, environment);
+    try {
+        interpreter.interpretBlock(declaration.body, environment);
+    }
+    catch (Return returnValue) {
+        return returnValue.value;
+    }
 
     return std::monostate{};
 }

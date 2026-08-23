@@ -36,6 +36,7 @@ private:
     StmtPtr forStatement();
     StmtPtr expressionStatement();
     StmtPtr printStatement();
+    StmtPtr returnStatement();
     std::vector<StmtPtr> block();
 
     ExprPtr expression();

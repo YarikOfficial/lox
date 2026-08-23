@@ -31,6 +31,10 @@ std::string Interpreter::stringify(const Object& object) {
     if (std::holds_alternative<bool>(object))
         return std::to_string(std::get<bool>(object));
 
+    if (std::holds_alternative<std::shared_ptr<Callable>>(object)) {
+        return std::get<std::shared_ptr<Callable>>(object)->toString();
+    }
+
     std::unreachable();
 }
 
@@ -59,11 +63,21 @@ void Interpreter::interpretStmt(const Stmt& stmt) {
         interpretBlock(static_cast<const StmtBlock&>(stmt).statements,
                        environment);   
         break;
+    case StmtType::RETURN:
+        interpretReturn(static_cast<const StmtReturn&>(stmt));
+        break;
     }
 }
 
+void Interpreter::interpretReturn(const StmtReturn& stmt) {
+    Object value = std::monostate{};
+    if (stmt.value != nullptr) value = evaluateExpr(*stmt.value);
+
+    throw Return(value);
+}
+
 void Interpreter::interpretFunction(const StmtFunction& stmt) {
-    auto function = std::make_shared<Function>(stmt);
+    auto function = std::make_shared<Function>(stmt, environment);
     environment->define(stmt.name.lexeme, function);
 }
 

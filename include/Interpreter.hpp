@@ -7,6 +7,7 @@
 #include "Environment.hpp"
 #include "Callable.hpp"
 #include "Function.hpp"
+#include "Return.hpp"
 
 #include <vector>
 #include <ctime>
@@ -58,6 +59,8 @@ public:
     void interpretWhile(const StmtWhile& stmt);
     void interpretBlock(const std::vector<StmtPtr>& statements,
                         const std::shared_ptr<Environment>& environment);
+    void interpretReturn(const StmtReturn& stmt);
+
     // Expressions
     Object evaluateExpr(const Expr& expr);
     Object evaluateAssign(const ExprAssign& expr);

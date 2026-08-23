@@ -15,6 +15,7 @@ enum class StmtType
     IF,
     WHILE,
     FUNCTION,
+    RETURN,
 };
 
 struct Stmt
@@ -37,6 +38,17 @@ struct StmtFunction : public Stmt {
         name(std::move(name)),
         params(std::move(params)),
         body(std::move(body))
+    { }
+};
+
+struct StmtReturn : public Stmt {
+    Token keyword;
+    ExprPtr value;
+
+    StmtReturn(Token keyword, ExprPtr value) :
+        Stmt(StmtType::RETURN),
+        keyword(keyword), 
+        value(std::move(value))
     { }
 };
 
